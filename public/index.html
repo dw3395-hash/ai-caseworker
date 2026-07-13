@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reentry Navigator AI</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">↺</span>
+        <div>
+          <h1>Reentry Navigator</h1>
+          <p class="tagline">Your first 90 days, one step at a time.</p>
+        </div>
+      </div>
+      <button id="new-chat" class="ghost-btn" type="button">New conversation</button>
+    </header>
+
+    <main class="chat" id="chat" aria-live="polite"></main>
+
+    <div class="disclaimer" role="note">
+      Guidance only — not a substitute for an attorney, therapist, probation
+      officer, or licensed social worker.
+    </div>
+
+    <form class="composer" id="composer">
+      <label class="visually-hidden" for="input">Message</label>
+      <textarea
+        id="input"
+        rows="1"
+        placeholder="Tell me your state, when you were released, and today's priority…"
+        autocomplete="off"
+      ></textarea>
+      <button id="send" type="submit" aria-label="Send">Send</button>
+    </form>
+
+    <script src="app.js"></script>
+  </body>
+</html>
