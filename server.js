@@ -2,9 +2,17 @@ import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import { SYSTEM_PROMPT } from "./systemPrompt.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Load a local .env file if present (as documented in README / .env.example).
+// Uses Node's built-in loader — no extra dependency required.
+const envPath = path.join(__dirname, ".env");
+if (existsSync(envPath) && typeof process.loadEnvFile === "function") {
+  process.loadEnvFile(envPath);
+}
 
 const MODEL = process.env.MODEL || "claude-opus-4-8";
 const MAX_TOKENS = Number(process.env.MAX_TOKENS || 2048);
