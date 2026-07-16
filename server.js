@@ -226,30 +226,44 @@ app.post("/api/chat", async (req, res) => {
   }).slice(0, 16000);
 
   try {
-    const response = await client.responses.create({
-      model: MODEL,
-      max_output_tokens: MAX_TOKENS,
-      instructions:
-        SYSTEM_PROMPT +
-        "\n\nYou are operating inside a case-navigation workspace. Respond in useful GitHub-flavored Markdown. " +
-        "Use headings, short lists, and checklists when helpful. Never claim an external action was completed. " +
-        "Suggest local case-plan actions only when they materially help. Extract only durable, user-provided facts as memory updates. " +
-        "When the user requests a resume, letter, application, plan, or other document, do not tell them to paste everything at once or save text manually. " +
-        "Start a guided intake: ask only the most important missing questions, at most six at a time. For a resume, collect identity/contact preference, target role, work history with dates and accomplishments, education or credentials, and relevant skills. " +
-        "Set documentDraft.status to collecting until enough facts exist. When enough information exists, set it to ready and produce complete, truthful document sections without inventing facts. " +
-        "If no document was requested, set documentDraft.status and kind to none with empty strings and sections, and return no intake questions. " +
-        "Return exactly three concise follow-up prompts that naturally advance the case. Current workspace context: " +
-        context,
-      input: messages,
-      text: {
-        format: {
-          type: "json_schema",
-          name: "caseworker_response",
-          strict: true,
-          schema: CASE_RESPONSE_SCHEMA,
-        },
-      },
-    });
+    let response;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        response = await client.responses.create({
+          model: MODEL,
+          max_output_tokens: MAX_TOKENS,
+          instructions:
+            SYSTEM_PROMPT +
+            "\n\nYou are operating inside a case-navigation workspace. Respond in useful GitHub-flavored Markdown. " +
+            "Use headings, short lists, and checklists when helpful. Never claim an external action was completed. " +
+            "Suggest local case-plan actions only when they materially help. Extract only durable, user-provided facts as memory updates. " +
+            "When the user requests a resume, letter, application, plan, or other document, do not tell them to paste everything at once or save text manually. " +
+            "Start a guided intake: ask only the most important missing questions, at most six at a time. For a resume, collect identity/contact preference, target role, work history with dates and accomplishments, education or credentials, and relevant skills. " +
+            "Set documentDraft.status to collecting until enough facts exist. When enough information exists, set it to ready and produce complete, truthful document sections without inventing facts. " +
+            "If no document was requested, set documentDraft.status and kind to none with empty strings and sections, and return no intake questions. " +
+            "Return exactly three concise follow-up prompts that naturally advance the case. Current workspace context: " +
+            context,
+          input: messages,
+          text: {
+            format: {
+              type: "json_schema",
+              name: "caseworker_response",
+              strict: true,
+              schema: CASE_RESPONSE_SCHEMA,
+            },
+          },
+        });
+        break;
+      } catch (error) {
+        const code = error?.code || error?.error?.code;
+        const canRetry =
+          error?.status === 429 && code !== "insufficient_quota" && attempt < 2;
+        if (!canRetry) throw error;
+        await new Promise((resolve) =>
+          setTimeout(resolve, 750 * 2 ** attempt + Math.random() * 250),
+        );
+      }
+    }
 
     if (response.status !== "completed" || !response.output_text) {
       throw new Error("The model returned an incomplete structured response.");
@@ -258,13 +272,22 @@ app.post("/api/chat", async (req, res) => {
     res.json(payload);
   } catch (err) {
     const status = err?.status;
+    const code = err?.code || err?.error?.code;
     const message =
-      status === 429
-        ? "The assistant is busy right now. Please wait a moment and try again."
-        : status === 401
-          ? "The AI service key is not valid. Please update the server configuration."
-          : "Something went wrong reaching the assistant. Please try again.";
-    console.error("chat error:", err?.message || err);
+      status === 429 && code === "insufficient_quota"
+        ? "The AI service quota is exhausted. Check the OpenAI project billing and usage limits, then try again."
+        : status === 429
+          ? "The AI service is temporarily rate limited. Please wait about 30 seconds and try again."
+          : status === 401
+            ? "The AI service key is not valid. Please update the server configuration."
+            : "Something went wrong reaching the assistant. Please try again.";
+    console.error("chat error:", {
+      status,
+      code,
+      type: err?.type || err?.error?.type,
+      requestId: err?.request_id || err?.headers?.["x-request-id"],
+      message: err?.message || String(err),
+    });
     res.status(status === 429 ? 429 : 502).json({ error: message });
   }
 });

@@ -23,6 +23,20 @@ const ui = {
   memoryValue: $("memory-value"),
   addMemory: $("add-memory"),
 };
+const ENTRY_KEY = "reentry-navigator:entry-requested";
+const landingPage = $("landing");
+const siteHeader = document.querySelector(".site-header");
+const entryWasRequested = sessionStorage.getItem(ENTRY_KEY) === "true";
+
+if (entryWasRequested) {
+  landingPage.hidden = true;
+  document.body.classList.remove("landing-active");
+  siteHeader.hidden = true;
+  ui.auth.hidden = false;
+} else {
+  document.body.classList.add("landing-active");
+  ui.auth.hidden = true;
+}
 const STARTER_LIBRARY = [
   "Review my progress and identify today's highest-impact step",
   "What deadline or obligation should I prepare for next?",
@@ -131,7 +145,7 @@ function markdown(text) {
       }
       out +=
         "<li><span>" +
-        (check[1].toLowerCase() === "x" ? "✓" : "○") +
+        (check[1].toLowerCase() === "x" ? "\u2713" : "\u25cb") +
         "</span>" +
         inline(check[2]) +
         "</li>";
@@ -312,7 +326,7 @@ function renderMemory() {
             esc(m.value) +
             '</p></div><button data-remove="' +
             m.id +
-            '" aria-label="Remove">×</button></div>',
+            '" aria-label="Remove">\u00d7</button></div>',
         )
         .join("")
     : '<p class="empty-state">No saved context yet.</p>';
@@ -342,7 +356,7 @@ function renderTasks() {
             esc(t.title) +
             "</strong><small>" +
             esc(t.detail) +
-            (t.dueDate ? " · " + esc(t.dueDate) : "") +
+            (t.dueDate ? " \u00b7 " + esc(t.dueDate) : "") +
             '</small></span><i class="priority ' +
             t.priority +
             '">' +
@@ -494,7 +508,7 @@ async function sendMessage(value) {
     createdAt: new Date().toISOString(),
   });
   if (c.title === "New conversation")
-    c.title = text.slice(0, 48) + (text.length > 48 ? "…" : "");
+    c.title = text.slice(0, 48) + (text.length > 48 ? "\u2026" : "");
   c.updatedAt = new Date().toISOString();
   c.followUps = [];
   save();
@@ -502,7 +516,7 @@ async function sendMessage(value) {
   const pending = document.createElement("article");
   pending.className = "message assistant pending";
   pending.innerHTML =
-    '<div class="avatar">RN</div><div class="message-body"><div class="thinking"><span></span><span></span><span></span></div><p>Reviewing your case context…</p></div>';
+    '<div class="avatar">RN</div><div class="message-body"><div class="thinking"><span></span><span></span><span></span></div><p>Reviewing your case context\u2026</p></div>';
   ui.chat.appendChild(pending);
   busy = true;
   setBusy(true);
@@ -611,15 +625,28 @@ async function boot() {
     { "data-clerk-publishable-key": config.clerkPublishableKey },
   );
   await window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
+  window.Clerk.addListener(({ user }) => {
+    if (user) activateWorkspace();
+  });
   if (!window.Clerk.isSignedIn) {
     ui.auth.innerHTML = '<div id="sign-in"></div>';
     window.Clerk.mountSignIn($("sign-in"));
     return;
   }
-  window.Clerk.mountUserButton($("user-button"), { showName: true });
-  load(window.Clerk.user.id);
+  activateWorkspace();
+}
+function activateWorkspace() {
+  if (!window.Clerk?.user) return;
+  sessionStorage.removeItem(ENTRY_KEY);
+  landingPage.hidden = true;
+  document.body.classList.remove("landing-active");
+  siteHeader.hidden = false;
   ui.auth.hidden = true;
   ui.workspace.hidden = false;
+  if (!key) load(window.Clerk.user.id);
+  if (!$("user-button").childElementCount) {
+    window.Clerk.mountUserButton($("user-button"), { showName: true });
+  }
   renderAll();
   ui.input.focus();
 }
@@ -810,7 +837,7 @@ function renderAttachments() {
         esc(file.name) +
         "</strong><small>" +
         Math.max(1, Math.round(file.size / 1024)) +
-        " KB · Ready</small></div>" +
+        " KB \u00b7 Ready</small></div>" +
         '<button data-remove-file="' +
         index +
         '" aria-label="Remove attachment">Remove</button></div>',
@@ -895,7 +922,7 @@ studio.skillForm.onsubmit = (e) => {
   state.skills.push({
     id: uid(),
     name,
-    description: output + " · Custom skill",
+    description: output + " \u00b7 Custom skill",
     prompt:
       "Run my " +
       name +
@@ -991,7 +1018,7 @@ function featurePage(feature) {
     documents: [
       "Documents",
       "Create, review, and download personalized files.",
-      '<div class="feature-list"><div><strong>Resume — Alex Rivera</strong><small>Ready to review · PDF and DOCX</small></div><div><strong>Upload a document</strong><small>Attach a PDF, Word file, image, or text file in Studio.</small></div></div>',
+      '<div class="feature-list"><div><strong>Resume \u2014 Alex Rivera</strong><small>Ready to review \u00b7 PDF and DOCX</small></div><div><strong>Upload a document</strong><small>Attach a PDF, Word file, image, or text file in Studio.</small></div></div>',
     ],
     skills: [
       "Skills",
@@ -1143,30 +1170,25 @@ matchMedia("(max-width: 720px)").addEventListener("change", syncSidebars);
 syncSidebars();
 
 /* Public landing page and Clerk entry flow */
-const landingPage = $("landing");
-document.body.classList.add("landing-active");
-ui.auth.hidden = true;
 async function enterReentryApp() {
+  sessionStorage.setItem(ENTRY_KEY, "true");
   landingPage.hidden = true;
   document.body.classList.remove("landing-active");
-  document.querySelector(".site-header").hidden = true;
+  siteHeader.hidden = true;
   ui.workspace.hidden = true;
   ui.auth.hidden = false;
   for (let attempt = 0; attempt < 40 && !window.Clerk; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   if (window.Clerk?.isSignedIn) {
-    ui.auth.hidden = true;
-    ui.workspace.hidden = false;
-    document.querySelector(".site-header").hidden = false;
-    ui.input?.focus();
+    activateWorkspace();
   }
 }
 document
   .querySelectorAll("[data-enter-app]")
   .forEach((button) => button.addEventListener("click", enterReentryApp));
 window.addEventListener("pageshow", () => {
-  if (!landingPage.hidden) {
+  if (!landingPage.hidden && !entryWasRequested) {
     document.body.classList.add("landing-active");
     ui.auth.hidden = true;
   }
