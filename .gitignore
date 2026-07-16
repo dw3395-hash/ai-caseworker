@@ -9,3 +9,4 @@ npm-debug.log*
 # Local design verification artifacts
 design-audit/
 design-qa.md
+.vercel
