@@ -1,57 +1,65 @@
 # Reentry Navigator AI
 
-An AI caseworker assistant that supports individuals returning from incarceration
-during their first 90 days after release — housing, employment, ID documents,
-benefits, financial literacy, and more. Built on Claude (`claude-opus-4-8`).
+A personalized casework workspace for people returning from incarceration. It combines guided AI support, case context, action planning, document creation, conversation memory, and reusable skills in a responsive, authenticated application.
 
-> **Guidance only.** This tool does not replace an attorney, therapist, probation
-> officer, or licensed social worker.
+> Guidance only. This tool does not replace an attorney, therapist, probation officer, or licensed social worker.
 
-## What's inside
+## Core capabilities
 
-```
-server.js         Express server; streams Claude responses over SSE (keeps the API key server-side)
-systemPrompt.js   The Reentry Navigator persona / operating instructions
-public/           Chat UI (index.html, styles.css, app.js)
-```
+- Clerk-authenticated, user-scoped workspaces
+- Persistent conversation history with rename, search, and delete controls
+- Personalized context, memory, and next-action tracking
+- Markdown answers with suggested follow-up prompts
+- Guided intake flows that create downloadable PDF and DOCX documents
+- File and image attachment staging
+- Custom reusable skills
+- Responsive left and right sidebars, plus light and dark themes
+- Public landing page before sign-in
 
-## Run it
+## Run locally
 
-Requires Node 20+.
+Requires Node.js 20 or newer.
 
-```bash
+```powershell
 npm install
-export ANTHROPIC_API_KEY=sk-ant-...   # your Anthropic API key
+Copy-Item .env.example .env
 npm start
 ```
 
-Then open http://localhost:3000.
+Fill in `.env` with your OpenAI and Clerk credentials, then open http://localhost:3000.
 
-For live reload during development: `npm run dev`.
+For automatic reload during development, use `npm run dev`.
 
 ## Configuration
 
-| Variable            | Default           | Purpose                        |
-| ------------------- | ----------------- | ------------------------------ |
-| `ANTHROPIC_API_KEY` | —  (**required**) | Your Anthropic API key         |
-| `MODEL`             | `claude-opus-4-8` | Claude model to use            |
-| `MAX_TOKENS`        | `2048`            | Max tokens per reply           |
-| `PORT`              | `3000`            | Server port                    |
+| Variable                | Default       | Purpose                                   |
+| ----------------------- | ------------- | ----------------------------------------- |
+| `OPENAI_API_KEY`        | required      | Server-side OpenAI API key                |
+| `MODEL`                 | `gpt-5-mini`  | OpenAI model used for responses           |
+| `MAX_TOKENS`            | `4096`        | Maximum output tokens per response        |
+| `CLERK_PUBLISHABLE_KEY` | required      | Clerk frontend publishable key            |
+| `CLERK_SECRET_KEY`      | required      | Clerk server secret key                   |
+| `AUTHORIZED_PARTIES`    | local app URL | Comma-separated origins accepted by Clerk |
+| `PORT`                  | `3000`        | Local server port                         |
 
-## How it works
+Secrets stay on the server. Never commit `.env`.
 
-- The browser holds the full conversation and posts it to `POST /api/chat`.
-- The server prepends the system prompt (with prompt caching enabled) and streams
-  the reply back token-by-token via Server-Sent Events.
-- The API key never reaches the browser.
+## Architecture
 
-## Notes & next steps
+- `server.js` defines the Express application, authenticated API routes, OpenAI orchestration, and document generation.
+- `api/index.js` exposes the Express app as a Vercel Function.
+- `systemPrompt.js` contains the assistant operating instructions.
+- `public/` contains the landing page and authenticated workspace.
+- `test/` contains authentication and architecture checks.
+- `docs/PRODUCT-ROADMAP.md` documents recommended product and platform improvements.
 
-- **High-stakes accuracy:** benefits eligibility, probation rules, and legal
-  deadlines vary by state and change often. Consider backing these with verified,
-  sourced, human-reviewed data rather than model recall alone.
-- **Privacy:** this starter keeps conversations in the browser only (nothing is
-  persisted server-side). If you add storage, treat criminal-history and
-  benefits data as sensitive and handle it accordingly.
-- Possible additions: state-specific resource directories, resume/cover-letter
-  export, save/resume conversations, and authentication for case managers.
+Clerk owns identity, sessions, account recovery, and organization membership. API routes derive the acting user and organization from the verified session rather than browser-supplied identity fields. Client persistence is namespaced by Clerk user ID.
+
+## Quality checks
+
+```bash
+npm run check
+npm test
+```
+
+High-stakes legal, supervision, and benefits guidance should ultimately use verified jurisdiction-specific sources, explicit citations, and human review. Sensitive case data should move from browser storage to encrypted, access-controlled persistence before production use at scale.

@@ -7,35 +7,372 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <section id="landing" class="landing">
+      <header class="landing-header">
+        <a class="landing-brand" href="#top" aria-label="Reentry Navigator home"
+          ><span>RN</span><strong>Reentry Navigator</strong></a
+        >
+        <nav aria-label="Landing navigation">
+          <a href="#how-it-works">How it works</a><a href="#privacy">Privacy</a
+          ><button class="landing-sign-in" data-enter-app type="button">
+            Sign in
+          </button>
+        </nav>
+      </header>
+      <main id="top">
+        <section class="landing-hero">
+          <div class="hero-copy">
+            <p class="landing-eyebrow">
+              PRIVATE SUPPORT FOR YOUR FIRST 90 DAYS
+            </p>
+            <h1>
+              Coming home is complicated.
+              <em>Your next step doesn’t have to be.</em>
+            </h1>
+            <p class="hero-lede">
+              Reentry Navigator is a private, AI-assisted workspace that helps
+              you build a practical plan for documents, work, housing,
+              appointments, and what matters today.
+            </p>
+            <div class="hero-topics">
+              <span>Documents</span><span>Work</span><span>Housing</span
+              ><span>Appointments</span><span>Priorities</span>
+            </div>
+            <div class="hero-actions">
+              <button data-enter-app class="landing-primary" type="button">
+                Start my plan</button
+              ><a href="#how-it-works">See how it works</a>
+            </div>
+            <p class="privacy-note">
+              Private workspace. You control what’s saved and what’s forgotten.
+            </p>
+          </div>
+          <div class="hero-image">
+            <img
+              src="assets/reentry-navigator-hero.png"
+              alt="A person calmly planning next steps at a desk"
+            />
+          </div>
+        </section>
+        <section id="how-it-works" class="landing-steps">
+          <article>
+            <b>1</b>
+            <div>
+              <h2>Tell us what matters</h2>
+              <p>
+                Share what’s on your plate right now. We’ll ask a few focused
+                questions.
+              </p>
+            </div>
+          </article>
+          <article>
+            <b>2</b>
+            <div>
+              <h2>Get a practical plan</h2>
+              <p>
+                See clear next steps customized to your situation and
+                priorities.
+              </p>
+            </div>
+          </article>
+          <article>
+            <b>3</b>
+            <div>
+              <h2>Keep moving forward</h2>
+              <p>Check in, track progress, and adjust as your life changes.</p>
+            </div>
+          </article>
+        </section>
+        <section class="landing-product">
+          <div
+            class="product-preview"
+            aria-label="Reentry Navigator Today screen preview"
+          >
+            <aside>
+              <strong><span>RN</span> Reentry Navigator</strong><b>Today</b
+              ><span>Plan</span><span>Documents</span><span>Skills</span
+              ><span>Resources</span>
+            </aside>
+            <div>
+              <header>
+                <h2>Today</h2>
+                <button type="button">View full plan</button>
+              </header>
+              <p>Your top priorities</p>
+              <label
+                ><input type="checkbox" disabled /><strong
+                  >Gather documents for your state ID</strong
+                ><small>Today</small></label
+              >
+              <label
+                ><input type="checkbox" disabled /><strong
+                  >Review your resume</strong
+                ><small>This week</small></label
+              >
+              <label
+                ><input type="checkbox" disabled /><strong
+                  >Confirm your next appointment</strong
+                ><small>May 20</small></label
+              >
+            </div>
+          </div>
+          <div class="product-story">
+            <p class="landing-eyebrow">BUILT AROUND REAL REENTRY NEEDS</p>
+            <h2>Practical. Respectful. Built for the first 90 days.</h2>
+            <p>
+              Reentry Navigator helps turn a long list of responsibilities into
+              a plan you can act on today.
+            </p>
+            <ul>
+              <li>Plain language and simple steps</li>
+              <li>Focused on your goals, your way</li>
+              <li>You’re always in control</li>
+            </ul>
+            <small>This is not legal, medical, or professional advice.</small>
+          </div>
+        </section>
+        <section id="privacy" class="landing-privacy">
+          <div>
+            <p class="landing-eyebrow">YOUR INFORMATION, YOUR CHOICE</p>
+            <h2>A private workspace that works for you.</h2>
+          </div>
+          <div>
+            <h3>You decide what’s remembered</h3>
+            <p>
+              Review, edit, or remove saved details at any time. Your plan stays
+              under your control.
+            </p>
+          </div>
+          <div>
+            <h3>Guidance, not judgment</h3>
+            <p>
+              Clear next steps in plain language, built around the goals you
+              choose.
+            </p>
+          </div>
+        </section>
+        <section class="landing-final">
+          <div>
+            <p>You’ve got the strength.</p>
+            <h2>We’ll help with the plan.</h2>
+          </div>
+          <button data-enter-app class="landing-primary" type="button">
+            Start my plan
+          </button>
+        </section>
+      </main>
+      <footer class="landing-footer">
+        <span>© 2026 Reentry Navigator</span
+        ><span
+          >Guidance only — verify important information with qualified local
+          professionals.</span
+        >
+      </footer>
+    </section>
+
     <header class="site-header">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">↺</span>
+        <span class="brand-mark" aria-hidden="true">RN</span>
         <div>
           <h1>Reentry Navigator</h1>
-          <p class="tagline">Your first 90 days, one step at a time.</p>
+          <p>Case planning for the first 90 days</p>
         </div>
       </div>
-      <button id="new-chat" class="ghost-btn" type="button">New conversation</button>
+      <div class="header-actions">
+        <span class="secure-label">Private workspace</span>
+        <div id="user-button"></div>
+      </div>
     </header>
 
-    <main class="chat" id="chat" aria-live="polite"></main>
-
-    <div class="disclaimer" role="note">
-      Guidance only — not a substitute for an attorney, therapist, probation
-      officer, or licensed social worker.
+    <div id="auth-root" class="auth-root" hidden>
+      <p>Loading secure workspace…</p>
     </div>
 
-    <form class="composer" id="composer">
-      <label class="visually-hidden" for="input">Message</label>
-      <textarea
-        id="input"
-        rows="1"
-        placeholder="Tell me your state, when you were released, and today's priority…"
-        autocomplete="off"
-      ></textarea>
-      <button id="send" type="submit" aria-label="Send">Send</button>
-    </form>
+    <main id="workspace" class="workspace" hidden>
+      <aside class="history-panel">
+        <button id="new-chat" class="primary-btn wide" type="button">
+          + New conversation
+        </button>
+        <input
+          id="conversation-search"
+          class="conversation-search"
+          placeholder="Search conversations"
+          aria-label="Search conversations"
+        />
+        <div class="panel-heading">
+          <span>Conversations</span><span id="conversation-count">0</span>
+        </div>
+        <nav
+          id="conversation-list"
+          class="conversation-list"
+          aria-label="Conversation history"
+        ></nav>
+        <p class="storage-note">Saved privately in this browser.</p>
+      </aside>
 
+      <section class="conversation-panel">
+        <div class="conversation-header">
+          <div>
+            <span class="eyebrow">ACTIVE CASE</span>
+            <h2 id="conversation-title">New conversation</h2>
+          </div>
+          <div class="conversation-tools">
+            <button id="rename-current" class="ghost-btn" type="button">
+              Rename</button
+            ><button id="toggle-context" class="icon-btn" type="button">
+              Your case
+            </button>
+          </div>
+        </div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <div
+          id="follow-ups"
+          class="follow-ups"
+          aria-label="Suggested follow-up prompts"
+        ></div>
+        <div class="disclaimer">
+          Guidance only — verify important information with qualified local
+          professionals.
+        </div>
+        <div id="attachment-tray" class="attachment-tray" hidden></div>
+        <form class="composer" id="composer">
+          <label class="visually-hidden" for="input">Message</label>
+          <textarea
+            id="input"
+            rows="1"
+            placeholder="What do you need help moving forward today?"
+            autocomplete="off"
+          ></textarea>
+          <div class="composer-tools">
+            <button id="attach-button" class="ghost-btn" type="button">
+              Attach</button
+            ><button id="use-skill" class="ghost-btn" type="button">
+              Use a skill
+            </button>
+          </div>
+          <button id="send" type="submit">Send</button
+          ><input
+            id="file-input"
+            type="file"
+            multiple
+            accept="image/*,.pdf,.doc,.docx,.txt"
+            hidden
+          />
+        </form>
+      </section>
+
+      <aside id="context-panel" class="context-panel">
+        <section>
+          <div class="panel-heading">
+            <span>Your case &amp; memory</span
+            ><button id="add-memory" class="text-btn" type="button">
+              + Add
+            </button>
+          </div>
+          <p class="context-explainer">
+            Details you shared that help personalize your guidance. You can
+            remove them anytime.
+          </p>
+          <p id="case-summary" class="case-summary">
+            Useful details from your conversations appear here.
+          </p>
+          <div id="memory-list" class="memory-list"></div>
+        </section>
+        <section>
+          <div class="panel-heading">
+            <span>Action plan</span><span id="task-progress">0 open</span>
+          </div>
+          <div id="task-list" class="task-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <dialog id="memory-dialog">
+      <form method="dialog" id="memory-form">
+        <h3>Add case context</h3>
+        <label
+          >Label<input
+            id="memory-label"
+            required
+            maxlength="60"
+            placeholder="Example: Home state"
+        /></label>
+        <label
+          >Detail<input
+            id="memory-value"
+            required
+            maxlength="240"
+            placeholder="Example: New York"
+        /></label>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-btn">Cancel</button
+          ><button value="default" class="primary-btn">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="conversation-dialog">
+      <form method="dialog" id="conversation-form">
+        <h3>Rename conversation</h3>
+        <label
+          >Conversation name<input
+            id="conversation-name"
+            required
+            maxlength="80"
+        /></label>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-btn">Cancel</button
+          ><button value="default" class="primary-btn">Save name</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="delete-dialog">
+      <form method="dialog" id="delete-form">
+        <h3>Delete this conversation?</h3>
+        <p>
+          Its messages will be removed. Saved case memory and tasks stay
+          available.
+        </p>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-btn">Keep it</button
+          ><button value="default" class="danger-btn">
+            Delete conversation
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="skill-dialog">
+      <form method="dialog" id="skill-form">
+        <h3>Create a skill</h3>
+        <p>Build a reusable guided workflow Navigator can run with you.</p>
+        <label
+          >Name<input
+            id="skill-name"
+            required
+            maxlength="60"
+            placeholder="Example: Interview practice" /></label
+        ><label
+          >Instructions<textarea
+            id="skill-instructions"
+            required
+            rows="4"
+          ></textarea></label
+        ><label
+          >Output<select id="skill-output">
+            <option>Guided plan</option>
+            <option>PDF document</option>
+            <option>DOCX document</option>
+            <option>Checklist</option>
+          </select></label
+        >
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-btn">Cancel</button
+          ><button value="default" class="primary-btn">Create skill</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="skill-drawer" class="skill-drawer" hidden></div>
+    <div id="toast" class="toast" role="status"></div>
     <script src="app.js"></script>
   </body>
 </html>

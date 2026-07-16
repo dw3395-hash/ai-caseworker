@@ -1,18 +1,26 @@
 {
   "name": "reentry-navigator-ai",
   "version": "0.1.0",
-  "description": "Reentry Navigator AI — an AI caseworker assistant supporting returning citizens in their first 90 days after release.",
+  "description": "Reentry Navigator AI - a personalized casework workspace supporting returning citizens in their first 90 days after release.",
   "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check": "node --check server.js \u0026\u0026 node --check public/app.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.68.0",
-    "express": "^5.1.0"
+    "@clerk/express": "^1.7.29",
+    "docx": "^9.7.1",
+    "express": "^5.1.0",
+    "openai": "^6.47.0",
+    "pdfkit": "^0.19.1"
   },
   "engines": {
-    "node": ">=20"
+    "node": "\u003e=20"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.5"
   }
 }
